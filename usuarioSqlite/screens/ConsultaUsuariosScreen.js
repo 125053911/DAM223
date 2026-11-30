@@ -1,21 +1,32 @@
-import React from 'react';
-import {SafeAreaView,View,Text,FlatList,StyleSheet, Pressable} from 'react-native';
-import {router} from 'expo-router';
+import React, { useState, useCallback } from 'react';
+import { SafeAreaView, View, Text, FlatList, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { obtenerUsuarios } from '../services/usuariosService';
 
 export default function ConsultaUsuariosScreen() {
 
-  const usuarios = [
-    { id: '1', nombre: 'Isay Guerra', edad: 22 },
-    { id: '2', nombre: 'Ana López', edad: 19 },
-    { id: '3', nombre: 'Carlos Gonzalez', edad: 25 },
-  ];
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      const cargar = async () => {
+        setCargando(true);
+        const lista = await obtenerUsuarios();
+        setUsuarios(lista);
+        setCargando(false);
+      };
+      cargar();
+    }, [])
+  );
 
   const renderTarjeta = ({ item }) => (
 
     <Pressable
-      onPress={ ()=>router.push({pathname:'/detalle',
-                                 params: {id:item.id, nombre:item.nombre, edad:item.edad}
-       }) }
+      onPress={() => router.push({
+        pathname: '/detalle',
+        params: { id: item.id, nombre: item.nombre, edad: item.edad },
+      })}
     >
     <View style={styles.card}>
 
@@ -39,17 +50,26 @@ export default function ConsultaUsuariosScreen() {
         Lista de Usuarios
       </Text>
 
+      <Text style={styles.total}>
+        Total de usuarios: {usuarios.length}
+      </Text>
+
+      {cargando && <ActivityIndicator size="large" color="#2563EB" />}
+
       <FlatList
         data={usuarios}
         keyExtractor={(item) => item.id}
         renderItem={renderTarjeta}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 20 }}
+        ListEmptyComponent={
+          cargando ? null : <Text style={styles.vacio}>No hay usuarios registrados.</Text>
+        }
       />
 
     </SafeAreaView>
   );
-  
+
 }
 
 const styles = StyleSheet.create({
@@ -66,6 +86,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#1F2937',
     marginBottom: 20,
+  },
+
+  total: {
+    fontSize: 16,
+    color: '#4B5563',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+
+  vacio: {
+    textAlign: 'center',
+    color: '#6B7280',
+    fontSize: 16,
+    marginTop: 20,
   },
 
   card: {

@@ -1,9 +1,29 @@
 import React, { useState } from 'react';
-import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,} from 'react-native';
+import { View, SafeAreaView, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { agregarUsuario } from '../services/usuariosService';
 
-export default function App() {
+export default function AltaUsuariosScreen() {
   const [nombre, setNombre] = useState('');
   const [edad, setEdad] = useState('');
+  const [mensaje, setMensaje] = useState('');
+  const [esError, setEsError] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+
+  const agregar = async () => {
+    setGuardando(true);
+    try {
+      await agregarUsuario(nombre, edad);
+      setNombre('');
+      setEdad('');
+      setEsError(false);
+      setMensaje('Usuario agregado correctamente.');
+    } catch (error) {
+      setEsError(true);
+      setMensaje(error.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -29,9 +49,13 @@ export default function App() {
           onChangeText={setEdad}
         />
 
-        <Pressable style={styles.boton}>
+        <Text style={esError ? styles.error : styles.exito}>
+          {mensaje}
+        </Text>
+
+        <Pressable style={styles.boton} onPress={agregar} disabled={guardando}>
           <Text style={styles.textoBoton}>
-            Agregar Usuario
+            {guardando ? 'Guardando...' : 'Agregar Usuario'}
           </Text>
         </Pressable>
 
@@ -56,7 +80,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     padding: 25,
     borderRadius: 15,
-    elevation: 5, 
+    elevation: 5,
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 8,
@@ -97,6 +121,16 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 17,
     fontWeight: 'bold',
+  },
+
+  error: {
+    color: '#DC2626',
+    fontSize: 15,
+  },
+
+  exito: {
+    color: '#16A34A',
+    fontSize: 15,
   },
 
 });

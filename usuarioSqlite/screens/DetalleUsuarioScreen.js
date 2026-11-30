@@ -1,26 +1,27 @@
 import React, { useState } from 'react';
 import { SafeAreaView,View,Text,StyleSheet,Pressable,Modal,} from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
+import { eliminarUsuario } from '../services/usuariosService';
 
 export default function DetalleUsuarioScreen() {
 
-  const {id, nombre, edad} = useLocalSearchParams();
+  const { id, nombre, edad } = useLocalSearchParams();
 
-  const actualizarUsuario=()=>{
-    router.push({
-      pathname:'/actualiza',
-      params: {id:id, nombre:nombre, edad:edad}
-    })
-  }
-
-   // Estado para mostrar u ocultar el modal
+  // Estado para mostrar u ocultar el modal
   const [modalVisible, setModalVisible] = useState(false);
 
+  const irActualizar = () => {
+    router.push({
+      pathname: '/actualiza',
+      params: { id: id, nombre: nombre, edad: edad },
+    });
+  };
 
   // Confirmar la eliminación
-  const confirmarEliminacion = () => {
-    console.log('Eliminar usuario:', id);
+  const confirmarEliminacion = async () => {
+    await eliminarUsuario(String(id));
     setModalVisible(false);
+    router.dismissAll();
   };
 
   return (
@@ -32,6 +33,16 @@ export default function DetalleUsuarioScreen() {
 
       {/* TARJETA */}
       <View style={styles.card}>
+
+        <Text style={styles.label}>
+          ID en la base de datos
+        </Text>
+
+        <Text style={styles.valor}>
+          {id}
+        </Text>
+
+        <View style={styles.linea} />
 
         <Text style={styles.label}>
           Nombre
@@ -59,7 +70,7 @@ export default function DetalleUsuarioScreen() {
           {/* BOTÓN ACTUALIZAR */}
           <Pressable
             style={styles.botonActualizar}
-            onPress={actualizarUsuario}
+            onPress={irActualizar}
           >
             <Text style={styles.textoBotonActualizar}>
               Actualizar

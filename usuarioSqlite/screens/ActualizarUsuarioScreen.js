@@ -1,15 +1,27 @@
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { SafeAreaView, View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { useLocalSearchParams, router } from 'expo-router';
+import { actualizarUsuario } from '../services/usuariosService';
 
 export default function ActualizarUsuarioScreen() {
 
-  const params= useLocalSearchParams();
+  const params = useLocalSearchParams();
 
-  const [nombre, setNombre] = useState(params.nombre);
-  const [edad, setEdad] = useState(params.edad);
+  const [nombre, setNombre] = useState(String(params.nombre));
+  const [edad, setEdad] = useState(String(params.edad));
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
 
-  const actualizarUsuario=()=>{};
+  const guardarCambios = async () => {
+    setGuardando(true);
+    try {
+      await actualizarUsuario(String(params.id), nombre, edad);
+      router.dismissAll();
+    } catch (e) {
+      setError(e.message);
+      setGuardando(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -43,12 +55,17 @@ export default function ActualizarUsuarioScreen() {
           keyboardType="numeric"
         />
 
+        <Text style={styles.error}>
+          {error}
+        </Text>
+
         <Pressable
           style={styles.boton}
-          onPress={actualizarUsuario}
+          onPress={guardarCambios}
+          disabled={guardando}
         >
           <Text style={styles.textoBoton}>
-            Guardar cambios
+            {guardando ? 'Guardando...' : 'Guardar cambios'}
           </Text>
         </Pressable>
 
@@ -95,6 +112,12 @@ const styles = StyleSheet.create({
     padding: 12,
     fontSize: 16,
     marginBottom: 20,
+  },
+
+  error: {
+    color: '#DC2626',
+    fontSize: 15,
+    marginBottom: 12,
   },
 
   boton: {
